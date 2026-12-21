@@ -3,12 +3,5 @@
   "devCommand": "npm run dev",
   "installCommand": "npm install",
   "framework": "nextjs",
-  "outputDirectory": ".next",
-  "rewrites": [
-    {
-      "source": "/api/:path*",
-      "destination": "https://your-backend-url.railway.app/api/:path*"
-    }
-  ]
+  "outputDirectory": ".next"
 }
-

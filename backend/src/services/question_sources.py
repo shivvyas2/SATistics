@@ -18,7 +18,6 @@ from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
 
 import httpx
-from ddgs import DDGS
 
 from src.utils.html_utils import has_figure, html_to_text, sanitize_html
 
@@ -292,6 +291,8 @@ class WebQuestionSource:
                 print(f"   ⏳ Waiting {wait_time}s before retry {attempt + 1}...")
                 time.sleep(wait_time)
             try:
+                from ddgs import DDGS  # loaded on first search, so it doesn't slow every cold start
+
                 return list(DDGS().text(query, max_results=max_results))
             except Exception as e:
                 print(f"   ⚠️  Search error: {e}")

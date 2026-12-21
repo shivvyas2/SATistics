@@ -2,9 +2,8 @@
 Authentication endpoints
 """
 
-from fastapi import APIRouter, HTTPException, Depends, Header, Request
+from fastapi import APIRouter, HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from fastapi.responses import Response
 from src.models.schemas import RefreshRequest, SessionTokens, UserSignup, UserLogin, TokenResponse
 from src.services.auth_service import AuthService
 from src.utils.database import get_db
@@ -21,29 +20,23 @@ async def get_current_user(
     if not credentials:
         raise HTTPException(status_code=401, detail="Missing authorization token")
     
-    token = credentials.credentials
-    auth_service = AuthService(db)
-    user = await auth_service.get_user(token)
-    
+    user = await AuthService(db).get_user(credentials.credentials)
     if not user:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
-    
     return user
 
-@router.options("/signup")
-async def signup_options(request: Request):
-    """Handle OPTIONS preflight for signup - no dependencies needed"""
-    # CORS middleware should handle this, but explicit handler ensures it works
-    return Response(
-        status_code=200,
-        headers={
-            "Access-Control-Allow-Origin": request.headers.get("origin", "*"),
-            "Access-Control-Allow-Methods": "POST, OPTIONS",
-            "Access-Control-Allow-Headers": "content-type, authorization",
-            "Access-Control-Allow-Credentials": "true",
-            "Access-Control-Max-Age": "3600",
-        }
-    )
+
+async def get_current_user_strict(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    db: Client = Depends(get_db)
+) -> dict:
+    """Like get_current_user, but asks Supabase, so a session ended by logout is refused at once"""
+    if not credentials:
+        raise HTTPException(status_code=401, detail="Missing authorization token")
+    user = await AuthService(db).get_user(credentials.credentials, strict=True)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    return user
 
 @router.post("/signup")
 async def signup(user_data: UserSignup, db: Client = Depends(get_db)):
@@ -63,21 +56,7 @@ async def signup(user_data: UserSignup, db: Client = Depends(get_db)):
         import traceback
         print(f"Signup error: {e}")
         print(traceback.format_exc())
-        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
-
-@router.options("/login")
-async def login_options(request: Request):
-    """Handle OPTIONS preflight for login - no dependencies needed"""
-    return Response(
-        status_code=200,
-        headers={
-            "Access-Control-Allow-Origin": request.headers.get("origin", "*"),
-            "Access-Control-Allow-Methods": "POST, OPTIONS",
-            "Access-Control-Allow-Headers": "content-type, authorization",
-            "Access-Control-Allow-Credentials": "true",
-            "Access-Control-Max-Age": "3600",
-        }
-    )
+        raise HTTPException(status_code=500, detail="Could not create the account. Try again.")
 
 @router.post("/login")
 async def login(user_data: UserLogin, db: Client = Depends(get_db)):

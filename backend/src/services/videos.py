@@ -14,7 +14,6 @@ import time
 from typing import Dict, List, Optional
 
 import httpx
-from ddgs import DDGS
 
 from src.services.question_sources import EXAMS
 
@@ -146,6 +145,8 @@ def _search_ddg(query: str, max_retries: int = 2) -> List[Dict]:
         if attempt > 0:
             time.sleep(2 ** attempt)
         try:
+            from ddgs import DDGS  # loaded on first search, so it doesn't slow every cold start
+
             raw = DDGS().videos(query, max_results=15)
         except Exception as e:
             print(f"   ⚠️  Video search error for '{query}': {e}")

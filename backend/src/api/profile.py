@@ -5,7 +5,7 @@ User profile endpoints
 from fastapi import APIRouter, HTTPException, Depends
 from src.models.schemas import Profile, ProfileResponse
 from src.utils.database import get_db
-from src.api.auth import get_current_user
+from src.api.auth import get_current_user, get_current_user_strict
 from supabase import Client
 from datetime import datetime, timezone
 
@@ -58,7 +58,7 @@ EXPORT_TABLES = ("profiles", "user_stats", "game_sessions", "question_attempts",
 
 
 @router.get("/export")
-async def export_data(current_user: dict = Depends(get_current_user), db: Client = Depends(get_db)):
+async def export_data(current_user: dict = Depends(get_current_user_strict), db: Client = Depends(get_db)):
     """Everything stored about the current user, as JSON"""
     data = {
         "exported_at": datetime.now(timezone.utc).isoformat(),
@@ -73,7 +73,7 @@ async def export_data(current_user: dict = Depends(get_current_user), db: Client
 
 
 @router.delete("")
-async def delete_account(current_user: dict = Depends(get_current_user), db: Client = Depends(get_db)):
+async def delete_account(current_user: dict = Depends(get_current_user_strict), db: Client = Depends(get_db)):
     """Deletes the account and, through the cascades, everything stored about the user"""
     try:
         db.auth.admin.delete_user(current_user["id"])

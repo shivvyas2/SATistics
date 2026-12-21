@@ -14,13 +14,14 @@ let cached: Account | null = null
 let inflight: Promise<Account> | null = null
 const listeners = new Set<(a: Account) => void>()
 
+// Both requests start together: waiting for the user before asking for the profile cost a full round trip
 async function loadAccount(): Promise<Account> {
-  const user = (await apiClient.getCurrentUser().catch(() => null)) as Account['user']
+  const [user, profile] = await Promise.all([
+    apiClient.getCurrentUser().catch(() => null) as Promise<Account['user']>,
+    apiClient.getProfile().catch(() => null),
+  ])
   if (!user) return { user: null, profile: null }
-  const profile = await apiClient.getProfile().catch((err) => {
-    console.error('Could not load profile:', err)
-    return null
-  })
+  if (!profile) console.error('Could not load profile')
   return { user, profile }
 }
 

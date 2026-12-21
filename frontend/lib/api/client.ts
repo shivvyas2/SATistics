@@ -19,7 +19,8 @@ export interface Video {
   trusted: boolean
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+// '' means same origin: calls go to /api on this site and next.config.js forwards them to BACKEND_URL
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000'
 
 const ACCESS_KEY = 'auth_token'
 const REFRESH_KEY = 'auth_refresh_token'
