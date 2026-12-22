@@ -227,6 +227,9 @@ export default function LandingPage() {
             <Link href="/developer" className="hover:text-cobalt">
               Developer
             </Link>
+            <a href="https://sheetcode.shivvyas.com" className="hover:text-cobalt">
+              Sheetcode: LeetCode by pattern
+            </a>
           </nav>
         </footer>
         <LegalNotice className="pb-6" />
